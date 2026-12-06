@@ -54372,10 +54372,6 @@
 📅 28.11.2026 16:15:00 - 28.11.2026 22:00:00
 📍 Saray mah Keresteciler sanayi sitesi ne baglı cadde ve sokaklar
 #AnkaraSuKesintisi #ASKİ #Kazan
-[2026-11-28T21:21:30.520Z] [INFO] Logger başlatıldı
-[2026-11-28T21:21:30.521Z] [INFO] Tek seferlik mod...
-[2026-11-28T21:21:30.522Z] [INFO] Gemini API başarıyla yapılandırıldı.
-[2026-11-28T21:21:30.841Z] [ERROR] getCt0 API hatası:
   AxiosError: Request failed with status code 403
     at settle (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/core/settle.js:19:12)
     at Unzip.handleStreamEnd (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/adapters/http.js:793:11)
@@ -54388,21 +54384,9 @@
     at async getCt0Token (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/twitter.ts:26:22)
     at async initTwitterClient (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/twitter.ts:71:15)
     at async /home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/index.ts:87:22
-[2026-11-28T21:21:30.841Z] [ERROR] ct0 token alınamadı. Tweet atılmayacak.
-[2026-11-28T21:21:30.842Z] [INFO] Kesintiler kontrol ediliyor...
-[2026-11-28T21:21:32.071Z] [INFO] 1 kesinti bulundu.
-[2026-11-28T21:21:32.077Z] [INFO] 1477 kayıtlı kesinti var.
-[2026-11-28T21:21:32.077Z] [INFO] 1 yeni kesinti bulundu!
-[2026-11-28T21:21:32.078Z] [INFO] [TWITTER DEVRE DIŞI] Ana tweet:
-[2026-11-28T21:21:32.078Z] [INFO] ⚠️ YENİMAHALLE - Plansız Kesinti
 📅 28.11.2026 16:05:00 - 29.11.2026 10:00:00
 📍 Dempa sanayi sitesi.
 #AnkaraSuKesintisi #ASKİ #Yenimahalle
-[2026-11-28T21:21:32.078Z] [INFO] (141 karakter)
-[2026-11-28T21:21:32.078Z] [INFO] ---
-[2026-11-28T21:21:32.078Z] [INFO] 0 tweet atıldı.
-[2026-11-28T21:21:32.078Z] [WARN] Hiç tweet atılamadı, kesintiler kaydedilmedi.
-[2026-11-28T21:21:32.079Z] [SUCCESS] Tamamlandı.
 [2026-11-29T02:18:46.175Z] [INFO] Logger başlatıldı
 [2026-11-29T02:18:46.176Z] [INFO] Tek seferlik mod...
 [2026-11-29T02:18:46.177Z] [INFO] Gemini API başarıyla yapılandırıldı.
@@ -55073,13 +55057,53 @@
 [2026-12-05T20:52:56.838Z] [INFO] 1 yeni kesinti bulundu!
 [2026-12-05T20:52:56.838Z] [INFO] [TWITTER DEVRE DIŞI] Ana tweet:
 [2026-12-05T20:52:56.838Z] [INFO] ⚠️ YENİMAHALLE - Plansız Kesinti
-
 📅 5.12.2026 09:40:00 - 6.12.2026 11:00:00
 📍 1930 sokak ve çevresi
-
 #AnkaraSuKesintisi #ASKİ #Yenimahalle
 [2026-12-05T20:52:56.838Z] [INFO] (140 karakter)
 [2026-12-05T20:52:56.838Z] [INFO] ---
 [2026-12-05T20:52:56.838Z] [INFO] 0 tweet atıldı.
 [2026-12-05T20:52:56.838Z] [WARN] Hiç tweet atılamadı, kesintiler kaydedilmedi.
 [2026-12-05T20:52:56.839Z] [SUCCESS] Tamamlandı.
+[2026-12-06T01:55:49.700Z] [INFO] Logger başlatıldı
+[2026-12-06T01:55:49.701Z] [INFO] Tek seferlik mod...
+[2026-12-06T01:55:49.701Z] [INFO] Gemini API başarıyla yapılandırıldı.
+[2026-12-06T01:55:50.136Z] [ERROR] getCt0 API hatası:
+  AxiosError: Request failed with status code 403
+    at settle (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/core/settle.js:19:12)
+    at Unzip.handleStreamEnd (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/adapters/http.js:793:11)
+    at Unzip.emit (node:events:524:28)
+    at Unzip.emit (node:domain:489:12)
+    at endReadableNT (node:internal/streams/readable:1698:12)
+    at processTicksAndRejections (node:internal/process/task_queues:82:21)
+    at Axios.request (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/core/Axios.js:45:41)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async getCt0Token (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/twitter.ts:26:22)
+    at async initTwitterClient (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/twitter.ts:71:15)
+    at async /home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/index.ts:87:22
+[2026-12-06T01:55:50.137Z] [ERROR] ct0 token alınamadı. Tweet atılmayacak.
+[2026-12-06T01:55:50.137Z] [INFO] Kesintiler kontrol ediliyor...
+[2026-12-06T01:55:51.623Z] [INFO] 2 kesinti bulundu.
+[2026-12-06T01:55:51.628Z] [INFO] 1477 kayıtlı kesinti var.
+[2026-12-06T01:55:51.628Z] [INFO] 2 yeni kesinti bulundu!
+[2026-12-06T01:55:51.628Z] [INFO] [TWITTER DEVRE DIŞI] Ana tweet:
+[2026-12-06T01:55:51.628Z] [INFO] ⚠️ YENİMAHALLE - Plansız Kesinti
+
+📅 5.12.2026 09:40:00 - 6.12.2026 11:00:00
+📍 1930 sokak ve çevresi
+
+#AnkaraSuKesintisi #ASKİ #Yenimahalle
+[2026-12-06T01:55:51.629Z] [INFO] (140 karakter)
+[2026-12-06T01:55:51.629Z] [INFO] ---
+[2026-12-06T01:55:51.629Z] [INFO] [TWITTER DEVRE DIŞI] Ana tweet:
+[2026-12-06T01:55:51.629Z] [INFO] ⚠️ YENİMAHALLE - Plansız Kesinti
+
+📅 6.12.2026 01:30:00 - 6.12.2026 15:00:00
+📍 Dögol Caddesi, Gazi Üniversitesi ve civarı.
+
+#AnkaraSuKesintisi #ASKİ #Yenimahalle
+[2026-12-06T01:55:51.629Z] [INFO] (162 karakter)
+[2026-12-06T01:55:51.629Z] [INFO] ---
+[2026-12-06T01:55:51.629Z] [INFO] 0 tweet atıldı.
+[2026-12-06T01:55:51.629Z] [WARN] Hiç tweet atılamadı, kesintiler kaydedilmedi.
+[2026-12-06T01:55:51.629Z] [SUCCESS] Tamamlandı.
