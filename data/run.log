@@ -54795,10 +54795,6 @@
 📅 7.12.2026 11:00:00 - 7.12.2026 14:00:00
 📍 Eseboğa Mahallesi Batubey Caddesine Bağlı Sokaklar
 #AnkaraSuKesintisi #ASKİ #Cubuk
-[2026-12-07T21:42:33.816Z] [INFO] Logger başlatıldı
-[2026-12-07T21:42:33.818Z] [INFO] Tek seferlik mod...
-[2026-12-07T21:42:33.818Z] [INFO] Gemini API başarıyla yapılandırıldı.
-[2026-12-07T21:42:34.175Z] [ERROR] getCt0 API hatası:
   AxiosError: Request failed with status code 403
     at settle (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/core/settle.js:19:12)
     at Unzip.handleStreamEnd (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/adapters/http.js:793:11)
@@ -54811,32 +54807,12 @@
     at async getCt0Token (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/twitter.ts:26:22)
     at async initTwitterClient (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/twitter.ts:71:15)
     at async /home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/index.ts:87:22
-[2026-12-07T21:42:34.175Z] [ERROR] ct0 token alınamadı. Tweet atılmayacak.
-[2026-12-07T21:42:34.175Z] [INFO] Kesintiler kontrol ediliyor...
-[2026-12-07T21:42:35.088Z] [INFO] 2 kesinti bulundu.
-[2026-12-07T21:42:35.093Z] [INFO] 1477 kayıtlı kesinti var.
-[2026-12-07T21:42:35.094Z] [INFO] 2 yeni kesinti bulundu!
-[2026-12-07T21:42:35.094Z] [INFO] [TWITTER DEVRE DIŞI] Ana tweet:
-[2026-12-07T21:42:35.094Z] [INFO] ⚠️ AYAŞ - Plansız Kesinti
 📅 8.12.2026 08:00:00 - 8.12.2026 15:00:00
 📍 Ayaş Akkaya Mahallesi.
 #AnkaraSuKesintisi #ASKİ #Ayas
-[2026-12-07T21:42:35.094Z] [INFO] (127 karakter)
-[2026-12-07T21:42:35.095Z] [INFO] ---
-[2026-12-07T21:42:35.095Z] [INFO] [TWITTER DEVRE DIŞI] Ana tweet:
-[2026-12-07T21:42:35.095Z] [INFO] ⚠️ AYAŞ - Plansız Kesinti
 📅 8.12.2026 08:00:00 - 8.12.2026 15:00:00
 📍 Ayaş Gökçebağ Mahallesi.
 #AnkaraSuKesintisi #ASKİ #Ayas
-[2026-12-07T21:42:35.095Z] [INFO] (129 karakter)
-[2026-12-07T21:42:35.095Z] [INFO] ---
-[2026-12-07T21:42:35.095Z] [INFO] 0 tweet atıldı.
-[2026-12-07T21:42:35.095Z] [WARN] Hiç tweet atılamadı, kesintiler kaydedilmedi.
-[2026-12-07T21:42:35.095Z] [SUCCESS] Tamamlandı.
-[2026-12-08T07:16:13.899Z] [INFO] Logger başlatıldı
-[2026-12-08T07:16:13.901Z] [INFO] Tek seferlik mod...
-[2026-12-08T07:16:13.901Z] [INFO] Gemini API başarıyla yapılandırıldı.
-[2026-12-08T07:16:14.608Z] [ERROR] getCt0 API hatası:
   AxiosError: Request failed with status code 403
     at settle (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/core/settle.js:19:12)
     at Unzip.handleStreamEnd (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/adapters/http.js:793:11)
@@ -54849,35 +54825,15 @@
     at async getCt0Token (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/twitter.ts:26:22)
     at async initTwitterClient (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/twitter.ts:71:15)
     at async /home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/index.ts:87:22
-[2026-12-08T07:16:14.608Z] [ERROR] ct0 token alınamadı. Tweet atılmayacak.
-[2026-12-08T07:16:14.608Z] [INFO] Kesintiler kontrol ediliyor...
-[2026-12-08T07:16:15.759Z] [INFO] 3 kesinti bulundu.
-[2026-12-08T07:16:15.764Z] [INFO] 1477 kayıtlı kesinti var.
-[2026-12-08T07:16:15.764Z] [INFO] 3 yeni kesinti bulundu!
-[2026-12-08T07:16:15.765Z] [INFO] [TWITTER DEVRE DIŞI] Ana tweet:
-[2026-12-08T07:16:15.765Z] [INFO] ⚠️ AYAŞ - Plansız Kesinti
 📅 8.12.2026 08:00:00 - 8.12.2026 15:00:00
 📍 Ayaş Gökçebağ Mahallesi.
 #AnkaraSuKesintisi #ASKİ #Ayas
-[2026-12-08T07:16:15.765Z] [INFO] (129 karakter)
-[2026-12-08T07:16:15.765Z] [INFO] ---
-[2026-12-08T07:16:15.765Z] [INFO] [TWITTER DEVRE DIŞI] Ana tweet:
-[2026-12-08T07:16:15.765Z] [INFO] ⚠️ AYAŞ - Plansız Kesinti
 📅 8.12.2026 09:00:00 - 8.12.2026 15:00:00
 📍 Ayaş Yağmurdede Ören Mahallesi.
 #AnkaraSuKesintisi #ASKİ #Ayas
-[2026-12-08T07:16:15.765Z] [INFO] (136 karakter)
-[2026-12-08T07:16:15.765Z] [INFO] ---
-[2026-12-08T07:16:15.766Z] [INFO] [TWITTER DEVRE DIŞI] Ana tweet:
-[2026-12-08T07:16:15.766Z] [INFO] ⚠️ AKYURT - Plansız Kesinti
 📅 8.12.2026 09:05:00 - 8.12.2026 14:00:00
 📍 Akyurt kalaba mahallesi etkilenmektedir
 #AnkaraSuKesintisi #ASKİ #Akyurt
-[2026-12-08T07:16:15.766Z] [INFO] (148 karakter)
-[2026-12-08T07:16:15.766Z] [INFO] ---
-[2026-12-08T07:16:15.766Z] [INFO] 0 tweet atıldı.
-[2026-12-08T07:16:15.766Z] [WARN] Hiç tweet atılamadı, kesintiler kaydedilmedi.
-[2026-12-08T07:16:15.766Z] [SUCCESS] Tamamlandı.
 [2026-12-08T19:32:22.846Z] [INFO] Logger başlatıldı
 [2026-12-08T19:32:22.847Z] [INFO] Tek seferlik mod...
 [2026-12-08T19:32:22.847Z] [INFO] Gemini API başarıyla yapılandırıldı.
@@ -55166,13 +55122,56 @@
 [2026-12-14T16:11:55.952Z] [INFO] 1 yeni kesinti bulundu!
 [2026-12-14T16:11:55.952Z] [INFO] [TWITTER DEVRE DIŞI] Ana tweet:
 [2026-12-14T16:11:55.952Z] [INFO] ⚠️ YENİMAHALLE - Plansız Kesinti
-
 📅 14.12.2026 17:15:00 - 14.12.2026 21:00:00
 📍 Ostim osb mahallesi 1148 sokak ve civarı
-
 #AnkaraSuKesintisi #ASKİ #Yenimahalle
 [2026-12-14T16:11:55.952Z] [INFO] (161 karakter)
 [2026-12-14T16:11:55.953Z] [INFO] ---
 [2026-12-14T16:11:55.953Z] [INFO] 0 tweet atıldı.
 [2026-12-14T16:11:55.953Z] [WARN] Hiç tweet atılamadı, kesintiler kaydedilmedi.
 [2026-12-14T16:11:55.953Z] [SUCCESS] Tamamlandı.
+[2026-12-15T12:38:57.586Z] [INFO] Logger başlatıldı
+[2026-12-15T12:38:57.587Z] [INFO] Tek seferlik mod...
+[2026-12-15T12:38:57.587Z] [INFO] Gemini API başarıyla yapılandırıldı.
+[2026-12-15T12:38:58.621Z] [ERROR] getCt0 API hatası:
+  AxiosError: Request failed with status code 403
+    at settle (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/core/settle.js:19:12)
+    at Unzip.handleStreamEnd (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/adapters/http.js:793:11)
+    at Unzip.emit (node:events:524:28)
+    at Unzip.emit (node:domain:489:12)
+    at endReadableNT (node:internal/streams/readable:1698:12)
+    at processTicksAndRejections (node:internal/process/task_queues:82:21)
+    at Axios.request (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/core/Axios.js:45:41)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async getCt0Token (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/twitter.ts:26:22)
+    at async initTwitterClient (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/twitter.ts:71:15)
+    at async /home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/index.ts:87:22
+[2026-12-15T12:38:58.621Z] [ERROR] ct0 token alınamadı. Tweet atılmayacak.
+[2026-12-15T12:38:58.621Z] [INFO] Kesintiler kontrol ediliyor...
+[2026-12-15T12:39:28.627Z] [ERROR] ASKİ sayfası çekilemedi:
+  AxiosError: timeout of 30000ms exceeded
+    at RedirectableRequest.handleRequestTimeout (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/adapters/http.js:854:15)
+    at RedirectableRequest.emit (node:events:524:28)
+    at RedirectableRequest.emit (node:domain:489:12)
+    at Timeout._onTimeout (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/follow-redirects/index.js:221:12)
+    at listOnTimeout (node:internal/timers:581:17)
+    at processTimers (node:internal/timers:519:7)
+    at Axios.request (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/core/Axios.js:45:41)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async fetchKesintiler (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/scraper.ts:10:22)
+    at async checkAndTweet (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/index.ts:24:31)
+    at async /home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/index.ts:88:7
+[2026-12-15T12:39:28.627Z] [ERROR] Hata oluştu:
+  AxiosError: timeout of 30000ms exceeded
+    at RedirectableRequest.handleRequestTimeout (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/adapters/http.js:854:15)
+    at RedirectableRequest.emit (node:events:524:28)
+    at RedirectableRequest.emit (node:domain:489:12)
+    at Timeout._onTimeout (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/follow-redirects/index.js:221:12)
+    at listOnTimeout (node:internal/timers:581:17)
+    at processTimers (node:internal/timers:519:7)
+    at Axios.request (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/core/Axios.js:45:41)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async fetchKesintiler (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/scraper.ts:10:22)
+    at async checkAndTweet (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/index.ts:24:31)
+    at async /home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/index.ts:88:7
+[2026-12-15T12:39:28.627Z] [SUCCESS] Tamamlandı.
