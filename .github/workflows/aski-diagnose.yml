@@ -1,0 +1,42 @@
+name: ASKİ Connection Diagnosis
+
+# Temporary: shows at which stage a request from a GitHub runner to ASKİ stops.
+# It only reads public pages, uses no secret and posts nothing.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Runner location
+        run: curl -s -m 10 https://ipinfo.io/json | jq '{country, region, org}'
+
+      - name: DNS
+        run: |
+          for host in www.aski.gov.tr www.ankara.bel.tr www.turkiye.gov.tr www.meb.gov.tr; do
+            echo "$host -> $(dig +short +time=5 +tries=1 "$host" | tr '\n' ' ')"
+          done
+
+      - name: Stage timings
+        run: |
+          agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+          format='exit=%{exitcode} http=%{http_code} dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_appconnect} firstbyte=%{time_starttransfer} total=%{time_total} ip=%{remote_ip} error=%{errormsg}\n'
+          probe() {
+            echo "$1 [$2] $(curl -s -o /dev/null -m 30 -A "$agent" -w "$format" "$1")"
+          }
+          for attempt in 1 2 3; do probe https://www.aski.gov.tr/tr/Kesinti.aspx "$attempt" & done
+          probe http://www.aski.gov.tr/ 1 &
+          for host in www.ankara.bel.tr www.turkiye.gov.tr www.meb.gov.tr; do probe "https://$host/" 1 & done
+          wait
+
+      - name: Verbose ASKİ request
+        run: curl -v -o /dev/null -m 30 https://www.aski.gov.tr/tr/Kesinti.aspx 2>&1 | grep -E '^\*|^[<>]' || true
+
+      - name: Network path to ASKİ on port 443
+        run: |
+          sudo apt-get install -y -qq traceroute > /dev/null
+          sudo traceroute -T -p 443 -n -w 2 -q 1 -m 25 www.aski.gov.tr || true
