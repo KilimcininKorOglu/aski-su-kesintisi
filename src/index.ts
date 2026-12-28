@@ -56,22 +56,22 @@ async function checkAndTweet(isDryRun: boolean = false): Promise<void> {
   }
 }
 
-async function main(): Promise<void> {
+async function main(isDryRun: boolean): Promise<void> {
   initLogger();
   log('ASKİ Su Kesintisi Twitter Botu başlatılıyor...');
-  
-  // Gemini client'i başlat (opsiyonel)
+
+  // Start the Gemini client (optional)
   initGeminiClient();
-  
-  // Twitter client'i başlat
-  await initTwitterClient();
-  
-  // İlk kontrol
-  await checkAndTweet();
-  
-  // Periyodik kontrol
+
+  // Start the Twitter client; without it no tweet can be posted
+  if (!isDryRun) await initTwitterClient();
+
+  // First check
+  await checkAndTweet(isDryRun);
+
+  // Periodic checks
   log(`Her ${CHECK_INTERVAL / 1000} saniyede bir kontrol edilecek.`);
-  setInterval(checkAndTweet, CHECK_INTERVAL);
+  setInterval(() => checkAndTweet(isDryRun), CHECK_INTERVAL);
 }
 
 // Dry run modu (tweet atmadan test)
@@ -94,5 +94,5 @@ if (process.argv.includes('--once')) {
     process.exit(0);
   })();
 } else {
-  main();
+  main(isDryRun);
 }
