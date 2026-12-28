@@ -9,6 +9,12 @@ on:
 permissions:
   contents: write
 
+# Two overlapping runs would both see the same outage as new and tweet it twice.
+# A running one is never canceled, because it may have tweeted without saving yet.
+concurrency:
+  group: check-kesinti
+  cancel-in-progress: false
+
 jobs:
   check-and-tweet:
     runs-on: ubuntu-latest
@@ -16,6 +22,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # The default is the commit that was current when the run was queued. A run
+          # that waited would miss the outages which the run before it has saved.
+          ref: ${{ github.ref_name }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
