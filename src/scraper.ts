@@ -1,7 +1,8 @@
 import axios from 'axios';
-import * as cheerio from 'cheerio';
+import { getElementsByTagName, textContent } from 'domutils';
+import { parseDocument } from 'htmlparser2';
 import { Kesinti, generateKesintiId } from './types';
-import { log, error as logError } from './logger';
+import { error as logError } from './logger';
 
 const ASKI_URL = 'https://www.aski.gov.tr/tr/Kesinti.aspx';
 
@@ -14,26 +15,19 @@ export async function fetchKesintiler(): Promise<Kesinti[]> {
       timeout: 30000
     });
 
-    const $ = cheerio.load(response.data);
-    return parseKesintiler($);
+    return parseKesintiler(response.data);
   } catch (err) {
     logError('ASKİ sayfası çekilemedi:', err);
     throw err;
   }
 }
 
-function parseKesintiler($: cheerio.CheerioAPI): Kesinti[] {
-  const kesintiler: Kesinti[] = [];
-
+function parseKesintiler(html: string): Kesinti[] {
   // Every outage card is one li element
-  $('li').each((_, li) => {
-    const $li = $(li);
-    const h4Texts = $li.find('h4').map((_, h4) => $(h4).text().trim()).get();
-    const kesinti = parseCard($li.text(), h4Texts);
-    if (kesinti) kesintiler.push(kesinti);
+  return getElementsByTagName('li', parseDocument(html), true).flatMap(li => {
+    const h4Texts = getElementsByTagName('h4', li, true).map(h4 => textContent(h4).trim());
+    return parseCard(textContent(li), h4Texts) ?? [];
   });
-
-  return kesintiler;
 }
 
 /** Parses the text of one li element; returns null when it is not a complete outage card. */
@@ -91,9 +85,8 @@ if (require.main === module) {
 
   if (debugMode) {
     axios.get(ASKI_URL).then(response => {
-      const $ = cheerio.load(response.data);
-      // Tüm "Arıza Tarihi" içeren metinleri say
-      const bodyText = $('body').text();
+      // Count every text that contains "Arıza Tarihi:"
+      const bodyText = textContent(parseDocument(response.data));
       const count = (bodyText.match(/Arıza Tarihi:/g) || []).length;
       console.log(`Toplam "Arıza Tarihi:" sayısı: ${count}`);
     });

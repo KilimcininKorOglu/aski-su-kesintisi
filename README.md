@@ -136,7 +136,7 @@ Son adım kritiktir: tweet atılamazsa kesinti kaydedilmez, böylece sonraki ça
 
 ### Veri Kaynağı
 
-ASKİ standart bir API sunmaz. Kesinti sayfası (`/tr/Kesinti.aspx`) cheerio ile ayrıştırılır. Tüm liste elemanları taranır, hem arıza hem tamir tarihi içerenler kesinti kartı kabul edilir. İlçe adı ve kesinti türü başlık elemanlarından, tarihler ve etkilenen yerler ise düzenli ifadelerle çıkarılır. ASKİ sayfa yapısını değiştirirse ayrıştırma mantığı güncellenmelidir.
+ASKİ standart bir API sunmaz. Kesinti sayfası (`/tr/Kesinti.aspx`) htmlparser2 ile ayrıştırılır. Tüm liste elemanları taranır, hem arıza hem tamir tarihi içerenler kesinti kartı kabul edilir. İlçe adı ve kesinti türü başlık elemanlarından, tarihler ve etkilenen yerler ise düzenli ifadelerle çıkarılır. ASKİ sayfa yapısını değiştirirse ayrıştırma mantığı güncellenmelidir.
 
 ### Twitter API
 
