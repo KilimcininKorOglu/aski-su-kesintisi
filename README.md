@@ -15,7 +15,7 @@ Ankara Su ve Kanalizasyon İdaresi (ASKİ) su kesintilerini otomatik olarak taki
 
 ## Gereksinimler
 
-- Node.js 20 veya üzeri
+- Node.js 24 veya üzeri
 - RapidAPI hesabı ve `twitter-api-v1-1-enterprise` API aboneliği
 - Twitter hesabı (cookie tabanlı `auth_token`)
 - Google Gemini API anahtarı (opsiyonel, tweet kısaltma için)
@@ -78,7 +78,7 @@ docker compose up -d
 docker compose logs -f
 ```
 
-Multi-stage build ile `node:20-alpine` üzerine kurulur. `./data` dizini konteynere bağlanır, böylece kayıtlı kesintiler ve loglar kalıcı olur. Ortam değişkenleri `.env` dosyasından okunur.
+Multi-stage build ile `node:24-alpine` üzerine kurulur. `./data` dizini konteynere bağlanır, böylece kayıtlı kesintiler ve loglar kalıcı olur. Ortam değişkenleri `.env` dosyasından okunur.
 
 ## GitHub Actions
 
