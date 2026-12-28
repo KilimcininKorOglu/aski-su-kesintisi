@@ -39,6 +39,8 @@ jobs:
         run: npm run dev -- --once
 
       - name: Commit changes
+        # A failed run must still push its log and the outages it did tweet.
+        if: ${{ !cancelled() }}
         env:
           TZ: Europe/Istanbul
         run: |

@@ -10,10 +10,15 @@ import { log, warn, error, success, initLogger } from './logger';
 const CHECK_INTERVAL = parseInt(process.env.CHECK_INTERVAL_MS || '300000', 10); // 5 dakika
 let isChecking = false;
 
-async function checkAndTweet(isDryRun: boolean = false): Promise<void> {
+/**
+ * Runs one check cycle. It never throws, so periodic mode survives a failed cycle.
+ *
+ * @returns false when the check failed or a new outage could not be tweeted
+ */
+async function checkAndTweet(isDryRun: boolean): Promise<boolean> {
   if (isChecking) {
     warn('Önceki kontrol hala devam ediyor, bu çalışma atlanıyor.');
-    return;
+    return true;
   }
   isChecking = true;
 
@@ -46,11 +51,14 @@ async function checkAndTweet(isDryRun: boolean = false): Promise<void> {
       } else {
         warn('Hiç tweet atılamadı, kesintiler kaydedilmedi.');
       }
-    } else {
-      log('Yeni kesinti yok.');
+      return isDryRun || successfulKesintiler.length === newKesintiler.length;
     }
+
+    log('Yeni kesinti yok.');
+    return true;
   } catch (err) {
     error('Hata oluştu:', err);
+    return false;
   } finally {
     isChecking = false;
   }
@@ -84,8 +92,12 @@ if (process.argv.includes('--once')) {
       initLogger();
       log(isDryRun ? 'Dry run modu...' : 'Tek seferlik mod...');
       initGeminiClient();
-      if (!isDryRun) await initTwitterClient();
-      await checkAndTweet(isDryRun);
+      const isTwitterReady = isDryRun || (await initTwitterClient());
+      const isCheckOk = await checkAndTweet(isDryRun);
+      if (!isTwitterReady || !isCheckOk) {
+        error('Çalışma başarısız oldu, ayrıntılar yukarıdaki kayıtlarda.');
+        process.exit(1);
+      }
       success(isDryRun ? 'Dry run tamamlandı.' : 'Tamamlandı.');
     } catch (err) {
       error('Kritik hata:', err);
