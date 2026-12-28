@@ -13,6 +13,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev
 COPY --from=builder /app/dist ./dist
-COPY data/ ./data/
+# The bot runs as node and must write its log and its state here
+COPY --chown=node:node data/ ./data/
 USER node
 CMD ["node", "dist/index.js"]
