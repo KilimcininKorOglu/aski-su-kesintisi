@@ -44,6 +44,31 @@ function formatTweetFromData(data: TweetData): string {
 ${data.hashtags}`;
 }
 
+async function generateText(prompt: string): Promise<string> {
+  const result = await model.generateContent(prompt);
+  const response = await result.response;
+  return response.text().trim();
+}
+
+/** Reads the wait time that Gemini asks for, or three times the normal delay without one. */
+function getErrorWaitTime(err: any): number {
+  const retryInfo = err?.errorDetails?.find((d: any) => d['@type']?.includes('RetryInfo'));
+  const retryAfter = retryInfo?.retryDelay;
+  return retryAfter ? parseInt(retryAfter) * 1000 : GEMINI_RATE_LIMIT_DELAY * 3;
+}
+
+async function waitAfterError(err: any): Promise<void> {
+  const waitTime = getErrorWaitTime(err);
+  if (err?.status === 429) {
+    warn(`Gemini rate limit. ${waitTime / 1000} saniye bekleniyor...`);
+  } else if (err?.status === 503) {
+    warn(`Gemini overload. ${waitTime / 1000} saniye bekleniyor...`);
+  } else {
+    logError(`Gemini API hatası. ${waitTime / 1000} saniye bekleniyor...`, err);
+  }
+  await delay(waitTime);
+}
+
 export async function shortenPlaces(etkilenenYerler: string, maxLength: number): Promise<string> {
   if (!model) {
     return etkilenenYerler.substring(0, maxLength);
@@ -60,22 +85,11 @@ ${etkilenenYerler}`;
 
   for (let attempt = 0; attempt < MAX_GEMINI_RETRIES; attempt++) {
     try {
-      const result = await model.generateContent(prompt);
-      const response = await result.response;
-      const shortened = response.text().trim();
+      const shortened = await generateText(prompt);
       await delay(GEMINI_RATE_LIMIT_DELAY);
       return shortened || etkilenenYerler;
-    } catch (err: any) {
-      const retryAfter = err?.errorDetails?.find((d: any) => d['@type']?.includes('RetryInfo'))?.retryDelay;
-      const waitTime = retryAfter ? parseInt(retryAfter) * 1000 : GEMINI_RATE_LIMIT_DELAY * 3;
-      if (err?.status === 429) {
-        warn(`Gemini rate limit. ${waitTime / 1000} saniye bekleniyor...`);
-      } else if (err?.status === 503) {
-        warn(`Gemini overload. ${waitTime / 1000} saniye bekleniyor...`);
-      } else {
-        logError(`Gemini API hatası. ${waitTime / 1000} saniye bekleniyor...`, err);
-      }
-      await delay(waitTime);
+    } catch (err) {
+      await waitAfterError(err);
     }
   }
 
@@ -83,37 +97,19 @@ ${etkilenenYerler}`;
   return etkilenenYerler;
 }
 
-export async function shortenTweet(text: string, type: 'main' | 'reply', tweetData?: TweetData): Promise<string> {
-  if (text.length <= TWEET_MAX_LENGTH) {
-    return text;
-  }
+/** Shortens only the places and keeps the template; returns null when that is not enough. */
+async function shortenWithTemplate(tweetData: TweetData): Promise<string | null> {
+  const baseLength = formatTweetFromData({ ...tweetData, etkilenenYerler: '' }).length;
+  const maxPlacesLength = TWEET_MAX_LENGTH - baseLength - 20;
+  if (maxPlacesLength <= 20) return null;
 
-  if (!model) {
-    warn(`Tweet ${text.length} karakter ama Gemini API yok. Kısaltılamadı.`);
-    return text;
-  }
+  const shortenedPlaces = await shortenPlaces(tweetData.etkilenenYerler, maxPlacesLength);
+  const newTweet = formatTweetFromData({ ...tweetData, etkilenenYerler: shortenedPlaces });
+  return newTweet.length <= TWEET_MAX_LENGTH ? newTweet : null;
+}
 
-  // Ana tweet için: şablonu koruyarak sadece etkilenen yerleri kısalt
-  if (type === 'main' && tweetData) {
-    const baseLength = `${tweetData.emoji} ${tweetData.ilce} - ${tweetData.kesintiTuru}\n\n📅 ${tweetData.tarih}\n📍 \n\n${tweetData.hashtags}`.length;
-    const maxPlacesLength = TWEET_MAX_LENGTH - baseLength - 20;
-    
-    if (maxPlacesLength > 20) {
-      const shortenedPlaces = await shortenPlaces(tweetData.etkilenenYerler, maxPlacesLength);
-      const newTweet = formatTweetFromData({
-        ...tweetData,
-        etkilenenYerler: shortenedPlaces
-      });
-      
-      if (newTweet.length <= TWEET_MAX_LENGTH) {
-        log(`Tweet kısaltıldı: ${text.length} -> ${newTweet.length} karakter`);
-        return newTweet;
-      }
-    }
-  }
-
-  // Reply veya main başarısız olduysa eski yöntem
-  const prompt = type === 'main'
+function buildShorteningPrompt(text: string, type: 'main' | 'reply'): string {
+  return type === 'main'
     ? `Bu su kesintisi duyurusunu MUTLAKA ${TWEET_MAX_LENGTH} karakter veya daha az olacak şekilde kısalt.
 Kurallar:
 - Formatı AYNEN koru (satır sonları dahil)
@@ -135,40 +131,61 @@ Kurallar:
 
 Metin:
 ${text}`;
+}
+
+/** Logs why a shortened text cannot be used, and tells whether it can. */
+function isUsable(shortened: string): boolean {
+  if (shortened.length > TWEET_MAX_LENGTH) {
+    warn(`Gemini kısaltması hala uzun: ${shortened.length} karakter. Tekrar deneniyor...`);
+    return false;
+  }
+  if (shortened.length === 0) {
+    warn('Gemini boş yanıt döndü. Tekrar deneniyor...');
+    return false;
+  }
+  return true;
+}
+
+async function shortenWholeText(text: string, type: 'main' | 'reply'): Promise<string> {
+  const prompt = buildShorteningPrompt(text, type);
 
   for (let attempt = 0; attempt < MAX_GEMINI_RETRIES; attempt++) {
     try {
-      const result = await model.generateContent(prompt);
-      const response = await result.response;
-      const shortened = response.text().trim();
-
-      if (shortened.length > 0 && shortened.length <= TWEET_MAX_LENGTH) {
-        log(`Tweet kısaltıldı: ${text.length} -> ${shortened.length} karakter`);
-        await delay(GEMINI_RATE_LIMIT_DELAY);
-        return shortened;
-      } else if (shortened.length > TWEET_MAX_LENGTH) {
-        warn(`Gemini kısaltması hala uzun: ${shortened.length} karakter. Tekrar deneniyor...`);
-        await delay(GEMINI_RATE_LIMIT_DELAY);
-      } else {
-        warn('Gemini boş yanıt döndü. Tekrar deneniyor...');
-        await delay(GEMINI_RATE_LIMIT_DELAY);
-      }
-    } catch (err: any) {
-      const retryAfter = err?.errorDetails?.find((d: any) => d['@type']?.includes('RetryInfo'))?.retryDelay;
-      const waitTime = retryAfter ? parseInt(retryAfter) * 1000 : GEMINI_RATE_LIMIT_DELAY * 3;
-      if (err?.status === 429) {
-        warn(`Gemini rate limit. ${waitTime / 1000} saniye bekleniyor...`);
-      } else if (err?.status === 503) {
-        warn(`Gemini overload. ${waitTime / 1000} saniye bekleniyor...`);
-      } else {
-        logError(`Gemini API hatası. ${waitTime / 1000} saniye bekleniyor...`, err);
-      }
-      await delay(waitTime);
+      const shortened = await generateText(prompt);
+      const isDone = isUsable(shortened);
+      if (isDone) log(`Tweet kısaltıldı: ${text.length} -> ${shortened.length} karakter`);
+      await delay(GEMINI_RATE_LIMIT_DELAY);
+      if (isDone) return shortened;
+    } catch (err) {
+      await waitAfterError(err);
     }
   }
 
   warn(`Gemini ${MAX_GEMINI_RETRIES} denemede tweet kısaltamadı. Orijinal metin kullanılıyor.`);
   return text;
+}
+
+export async function shortenTweet(text: string, type: 'main' | 'reply', tweetData?: TweetData): Promise<string> {
+  if (text.length <= TWEET_MAX_LENGTH) {
+    return text;
+  }
+
+  if (!model) {
+    warn(`Tweet ${text.length} karakter ama Gemini API yok. Kısaltılamadı.`);
+    return text;
+  }
+
+  // Main tweet: keep the template and shorten only the affected places
+  if (type === 'main' && tweetData) {
+    const newTweet = await shortenWithTemplate(tweetData);
+    if (newTweet) {
+      log(`Tweet kısaltıldı: ${text.length} -> ${newTweet.length} karakter`);
+      return newTweet;
+    }
+  }
+
+  // A reply, or a main tweet that is still too long: shorten the whole text
+  return shortenWholeText(text, type);
 }
 
 export function getTweetMaxLength(): number {
