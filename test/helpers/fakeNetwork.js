@@ -1,16 +1,18 @@
 // Preloaded with `node -r` before the bot, so no test ever reaches a real service.
-// The scenario comes from FAKE_* variables and every call is appended to FAKE_CALLS_FILE.
+// The working directory holds the scenario, the ASKİ page and the list of recorded calls.
 const fs = require('fs');
 const axios = require('axios');
 const gemini = require('@google/generative-ai');
 
-const tweetResults = JSON.parse(process.env.FAKE_TWEETS || '["ok"]');
-const geminiResults = JSON.parse(process.env.FAKE_GEMINI || '[]');
+const scenario = JSON.parse(fs.readFileSync('scenario.json', 'utf-8'));
+const tweetResults = scenario.tweets ?? ['ok'];
+const geminiResults = scenario.gemini ?? [];
 let tweetCount = 0;
 let geminiCount = 0;
+let ct0Count = 0;
 
 function record(call) {
-  fs.appendFileSync(process.env.FAKE_CALLS_FILE, JSON.stringify(call) + '\n');
+  fs.appendFileSync('calls.jsonl', JSON.stringify(call) + '\n');
 }
 
 /** Returns the scripted result of a call; the last one repeats. */
@@ -26,28 +28,33 @@ function httpError(url, status, data) {
   return err;
 }
 
-axios.get = async (url) => {
-  const { hostname, pathname, searchParams } = new URL(url);
-  if (hostname === 'www.aski.gov.tr') {
-    record({ name: 'aski' });
-    if (process.env.FAKE_ASKI === 'timeout') throw new Error('timeout of 30000ms exceeded');
-    return { data: fs.readFileSync(process.env.FAKE_HTML_FILE, 'utf-8') };
-  }
-
-  const text = searchParams.get('text');
-  record({ name: pathname.split('/').pop(), text, ct0: searchParams.get('ct0') });
-  const result = pick(tweetResults, tweetCount++);
+function answerTweet(url, result) {
   if (result === 'http-error') throw httpError(url, 500, { message: 'upstream down' });
   if (result === 'rejected') return { data: { code: 0, msg: 'FAILED' } };
   if (result === 'no-id') return { data: { code: 1, msg: 'SUCCESS', data: {} } };
   const tweet = { create_tweet: { tweet_results: { result: { rest_id: `tweet-${tweetCount}` } } } };
   return { data: { code: 1, msg: 'SUCCESS', data: { data: tweet } } };
+}
+
+axios.get = async (url) => {
+  const { hostname, pathname, searchParams } = new URL(url);
+  if (hostname === 'www.aski.gov.tr') {
+    record({ name: 'aski' });
+    if (scenario.aski === 'timeout') throw new Error('timeout of 30000ms exceeded');
+    return { data: fs.readFileSync('page.html', 'utf-8') };
+  }
+
+  record({
+    name: pathname.split('/').pop(),
+    text: searchParams.get('text'),
+    ct0: searchParams.get('ct0'),
+  });
+  return answerTweet(url, pick(tweetResults, tweetCount++));
 };
 
-let ct0Count = 0;
 axios.post = async (url) => {
   record({ name: 'getCt0' });
-  if (process.env.FAKE_CT0 === '403') {
+  if (scenario.ct0 === '403') {
     throw httpError(url, 403, { message: 'You are not subscribed to this API.' });
   }
   return { data: { code: 1, msg: 'SUCCESS', data: `ct0-${++ct0Count}` } };

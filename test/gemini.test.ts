@@ -7,9 +7,8 @@ const TOO_LONG = 'x'.repeat(281);
 
 function runWithGemini(t: TestContext, results: string[]): Promise<BotRun> {
   return createBot(t, page({ etkilenenYerler: LONG_PLACES })).run(['--once'], {
-    ...SECRETS,
-    GEMINI_API_KEY: 'fake',
-    FAKE_GEMINI: JSON.stringify(results)
+    env: { ...SECRETS, GEMINI_API_KEY: 'fake' },
+    scenario: { gemini: results }
   });
 }
 

@@ -28,10 +28,24 @@ export interface BotRun {
   stored: Kesinti[];
 }
 
+/** Scripted answers of the fake services; the last entry of a list repeats. */
+interface Scenario {
+  aski?: 'timeout';
+  ct0?: '403';
+  tweets?: ('ok' | 'rejected' | 'no-id' | 'http-error')[];
+  gemini?: string[];
+}
+
+export interface RunOptions {
+  env?: Record<string, string>;
+  scenario?: Scenario;
+  /** Ends a periodic run once its output holds more than this many cycles. */
+  stopAfter?: number;
+}
+
 interface Bot {
   dir: string;
-  /** Runs the bot; `stopAfter` ends a periodic run once its output holds that many cycles. */
-  run(args: string[], env?: Record<string, string>, stopAfter?: number): Promise<BotRun>;
+  run(args: string[], options?: RunOptions): Promise<BotRun>;
 }
 
 /** Copies the bot into its own directory, so a test never touches the tracked data files. */
@@ -43,22 +57,20 @@ export function createBot(t: TestContext, html: string): Bot {
   fs.symlinkSync(path.join(REPO_ROOT, 'node_modules'), path.join(dir, 'node_modules'));
   fs.mkdirSync(path.join(dir, 'data'));
   fs.writeFileSync(path.join(dir, 'page.html'), html);
-  return { dir, run: (args, env = {}, stopAfter) => runBot(dir, args, env, stopAfter) };
+  return { dir, run: (args, options = {}) => runBot(dir, args, options) };
 }
 
 async function runBot(
   dir: string,
   args: string[],
-  env: Record<string, string>,
-  stopAfter?: number
+  { env, scenario = {}, stopAfter }: RunOptions
 ): Promise<BotRun> {
   const callsFile = path.join(dir, 'calls.jsonl');
   fs.writeFileSync(callsFile, '');
+  fs.writeFileSync(path.join(dir, 'scenario.json'), JSON.stringify(scenario));
   const { exitCode, output } = await execute(dir, args, {
     PATH: process.env.PATH ?? '',
     TS_NODE_TRANSPILE_ONLY: '1',
-    FAKE_HTML_FILE: path.join(dir, 'page.html'),
-    FAKE_CALLS_FILE: callsFile,
     TWEET_RETRY_DELAY_MS: '0',
     GEMINI_RATE_LIMIT_DELAY: '0',
     CHECK_INTERVAL_MS: '50',

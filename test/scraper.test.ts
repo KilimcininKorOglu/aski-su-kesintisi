@@ -10,7 +10,7 @@ test('outage cards are parsed, identified and tweeted in the documented format',
     { ilce: 'GÖLBAŞI', kesintiTuru: 'Planlı Kesinti', detay: 'Bakım' },
     { ilce: 'küçük harf' },
     { ilce: 'MAMAK', tamirTarihi: 'belirsiz' }
-  )).run(['--once'], SECRETS);
+  )).run(['--once'], { env: SECRETS });
 
   const id = createHash('sha256')
     .update('YENİMAHALLE|4.01.2026 11:10:00|Plansız Kesinti|Demetevler Mahallesi, Demetlale Mahallesi')
