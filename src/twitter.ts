@@ -150,133 +150,100 @@ async function delay(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-async function createTweet(text: string): Promise<string | null> {
+interface TweetCall<T> {
+  endpoint: string;
+  params: Record<string, string>;
+  /** Logged when the API answers without success. */
+  failureMessage: string;
+  /** Logged when the request itself fails. */
+  errorMessage: string;
+  /** Reads the result of a successful answer; null counts as a failed attempt. */
+  readResult: (data: any) => T | null;
+}
+
+/** Calls the API until it succeeds, at most MAX_RETRIES times. */
+async function callWithRetry<T>(call: TweetCall<T>): Promise<T | null> {
   if (!twitterConfig || !twitterConfig.ct0) return null;
 
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-    if (attempt % 10 === 0 && attempt > 0) {
-      log('ct0 token yenileniyor...');
-      const newCt0 = await getCt0Token();
-      if (newCt0) twitterConfig.ct0 = newCt0;
-    }
+    if (attempt % 10 === 0) await refreshCt0(twitterConfig);
 
-    const params = new URLSearchParams({
-      auth_token: twitterConfig.authToken,
-      ct0: twitterConfig.ct0!,
-      apiKey: twitterConfig.apiKey,
-      resFormat: 'json',
-      medias: '[]',
-      text: text
-    });
+    const result = await attemptCall(twitterConfig, call, `(deneme ${attempt}/${MAX_RETRIES})`);
+    if (result !== null) return result;
 
-    try {
-      const response = await axios.get(
-        `https://${twitterConfig.rapidApiHost}/base/apitools/createTweet?${params.toString()}`,
-        {
-          headers: {
-            'x-rapidapi-key': twitterConfig.rapidApiKey,
-            'x-rapidapi-host': twitterConfig.rapidApiHost
-          },
-          timeout: 30000
-        }
-      );
-
-      if (response.data.code === 1 && response.data.msg === 'SUCCESS') {
-        const tweetId = response.data.data?.data?.create_tweet?.tweet_results?.result?.rest_id;
-        if (tweetId) {
-          return tweetId;
-        } else {
-          logError(`Tweet ID alınamadı (deneme ${attempt}/${MAX_RETRIES})`);
-          log('API yanıtı: ' + JSON.stringify(response.data, null, 2));
-          if (attempt < MAX_RETRIES) {
-            log(`${RETRY_DELAY_MS / 1000} saniye sonra tekrar denenecek...`);
-            await delay(RETRY_DELAY_MS);
-          }
-        }
-      } else {
-        logError(`Tweet oluşturulamadı (deneme ${attempt}/${MAX_RETRIES})`);
-        log('API yanıtı: ' + JSON.stringify(response.data, null, 2));
-        if (attempt < MAX_RETRIES) {
-          log(`${RETRY_DELAY_MS / 1000} saniye sonra tekrar denenecek...`);
-          await delay(RETRY_DELAY_MS);
-        }
-      }
-    } catch (err: any) {
-      logError(`Tweet API hatası (deneme ${attempt}/${MAX_RETRIES})`);
-      if (err.response) {
-        log('API hata yanıtı: ' + JSON.stringify(err.response.data, null, 2));
-        log('HTTP status: ' + err.response.status);
-      } else {
-        logError('Hata:', err.message);
-      }
-      if (attempt < MAX_RETRIES) {
-        log(`${RETRY_DELAY_MS / 1000} saniye sonra tekrar denenecek...`);
-        await delay(RETRY_DELAY_MS);
-      }
+    if (attempt < MAX_RETRIES) {
+      log(`${RETRY_DELAY_MS / 1000} saniye sonra tekrar denenecek...`);
+      await delay(RETRY_DELAY_MS);
     }
   }
 
   return null;
 }
 
-async function replyToTweet(text: string, tweetId: string): Promise<boolean> {
-  if (!twitterConfig || !twitterConfig.ct0) return false;
+async function refreshCt0(config: TwitterConfig): Promise<void> {
+  log('ct0 token yenileniyor...');
+  const newCt0 = await getCt0Token();
+  if (newCt0) config.ct0 = newCt0;
+}
 
-  for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-    if (attempt % 10 === 0 && attempt > 0) {
-      log('ct0 token yenileniyor...');
-      const newCt0 = await getCt0Token();
-      if (newCt0) twitterConfig.ct0 = newCt0;
+async function attemptCall<T>(
+  config: TwitterConfig,
+  call: TweetCall<T>,
+  attemptLabel: string
+): Promise<T | null> {
+  const params = new URLSearchParams({
+    auth_token: config.authToken,
+    ct0: config.ct0!,
+    apiKey: config.apiKey,
+    resFormat: 'json',
+    medias: '[]',
+    ...call.params
+  });
+
+  try {
+    const response = await axios.get(
+      `https://${config.rapidApiHost}/base/apitools/${call.endpoint}?${params.toString()}`,
+      {
+        headers: {
+          'x-rapidapi-key': config.rapidApiKey,
+          'x-rapidapi-host': config.rapidApiHost
+        },
+        timeout: 30000
+      }
+    );
+
+    const isSuccess = response.data.code === 1 && response.data.msg === 'SUCCESS';
+    const result = isSuccess ? call.readResult(response.data) : null;
+    if (result === null) {
+      logError(`${isSuccess ? 'Tweet ID alınamadı' : call.failureMessage} ${attemptLabel}`);
+      log('API yanıtı: ' + JSON.stringify(response.data, null, 2));
     }
-
-    const params = new URLSearchParams({
-      auth_token: twitterConfig.authToken,
-      ct0: twitterConfig.ct0!,
-      apiKey: twitterConfig.apiKey,
-      resFormat: 'json',
-      medias: '[]',
-      text: text,
-      tweetId: tweetId
-    });
-
-    try {
-      const response = await axios.get(
-        `https://${twitterConfig.rapidApiHost}/base/apitools/tweetReply?${params.toString()}`,
-        {
-          headers: {
-            'x-rapidapi-key': twitterConfig.rapidApiKey,
-            'x-rapidapi-host': twitterConfig.rapidApiHost
-          },
-          timeout: 30000
-        }
-      );
-
-      if (response.data.code === 1 && response.data.msg === 'SUCCESS') {
-        return true;
-      } else {
-        logError(`Yanıt tweet oluşturulamadı (deneme ${attempt}/${MAX_RETRIES})`);
-        log('API yanıtı: ' + JSON.stringify(response.data, null, 2));
-        if (attempt < MAX_RETRIES) {
-          log(`${RETRY_DELAY_MS / 1000} saniye sonra tekrar denenecek...`);
-          await delay(RETRY_DELAY_MS);
-        }
-      }
-    } catch (err: any) {
-      logError(`Reply API hatası (deneme ${attempt}/${MAX_RETRIES})`);
-      if (err.response) {
-        log('API hata yanıtı: ' + JSON.stringify(err.response.data, null, 2));
-        log('HTTP status: ' + err.response.status);
-      } else {
-        logError('Hata:', err.message);
-      }
-      if (attempt < MAX_RETRIES) {
-        log(`${RETRY_DELAY_MS / 1000} saniye sonra tekrar denenecek...`);
-        await delay(RETRY_DELAY_MS);
-      }
-    }
+    return result;
+  } catch (err) {
+    logApiError(`${call.errorMessage} ${attemptLabel}`, err);
+    return null;
   }
+}
 
-  return false;
+async function createTweet(text: string): Promise<string | null> {
+  return callWithRetry({
+    endpoint: 'createTweet',
+    params: { text },
+    failureMessage: 'Tweet oluşturulamadı',
+    errorMessage: 'Tweet API hatası',
+    readResult: data => data.data?.data?.create_tweet?.tweet_results?.result?.rest_id || null
+  });
+}
+
+async function replyToTweet(text: string, tweetId: string): Promise<boolean> {
+  const isPosted = await callWithRetry({
+    endpoint: 'tweetReply',
+    params: { text, tweetId },
+    failureMessage: 'Yanıt tweet oluşturulamadı',
+    errorMessage: 'Reply API hatası',
+    readResult: () => true
+  });
+  return isPosted === true;
 }
 
 export async function postTweet(kesinti: Kesinti, isDryRun: boolean = false): Promise<boolean> {
@@ -303,7 +270,7 @@ export async function postTweet(kesinti: Kesinti, isDryRun: boolean = false): Pr
       return false;
     }
     success(`Ana tweet atıldı: ${kesinti.ilce} - ${kesinti.kesintiTuru} (ID: ${tweetId})`);
-    
+
     // Yanıt tweet şimdilik devre dışı
     // const replyTweet = formatReplyTweet(kesinti);
     // const shortenedReply = await shortenTweet(replyTweet, 'reply');
@@ -314,7 +281,7 @@ export async function postTweet(kesinti: Kesinti, isDryRun: boolean = false): Pr
     //   warn(`Yanıt tweet atılamadı: ${kesinti.ilce}`);
     //   log(`Reply içeriği (${shortenedReply.length} karakter):\n${shortenedReply}`);
     // }
-    
+
     return true;
   } catch (err) {
     logError('Tweet atılamadı:', err);
@@ -330,12 +297,12 @@ export async function postMultipleTweets(kesintiler: Kesinti[], isDryRun: boolea
     if (success) {
       successfulKesintiler.push(kesinti);
     }
-    
+
     // Rate limit için bekle
     if (twitterConfig) {
       await delay(RETRY_DELAY_MS);
     }
   }
-  
+
   return successfulKesintiler;
 }
