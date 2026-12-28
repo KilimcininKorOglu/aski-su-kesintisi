@@ -69,7 +69,7 @@ async function waitAfterError(err: any): Promise<void> {
   await delay(waitTime);
 }
 
-export async function shortenPlaces(etkilenenYerler: string, maxLength: number): Promise<string> {
+async function shortenPlaces(etkilenenYerler: string, maxLength: number): Promise<string> {
   if (!model) {
     return etkilenenYerler.substring(0, maxLength);
   }
@@ -186,8 +186,4 @@ export async function shortenTweet(text: string, type: 'main' | 'reply', tweetDa
 
   // A reply, or a main tweet that is still too long: shorten the whole text
   return shortenWholeText(text, type);
-}
-
-export function getTweetMaxLength(): number {
-  return TWEET_MAX_LENGTH;
 }

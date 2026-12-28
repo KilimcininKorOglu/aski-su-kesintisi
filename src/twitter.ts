@@ -107,7 +107,7 @@ function formatIlceHashtag(ilce: string): string {
     .replace(/^./, c => c.toUpperCase());
 }
 
-export function formatMainTweet(kesinti: Kesinti): string {
+function formatMainTweet(kesinti: Kesinti): string {
   const emoji = kesinti.kesintiTuru === 'Planlı Kesinti' ? '🔧' : '⚠️';
   const ilceHashtag = formatIlceHashtag(kesinti.ilce);
 
@@ -119,7 +119,7 @@ export function formatMainTweet(kesinti: Kesinti): string {
 #AnkaraSuKesintisi #ASKİ #${ilceHashtag}`;
 }
 
-export function getTweetData(kesinti: Kesinti): TweetData {
+function getTweetData(kesinti: Kesinti): TweetData {
   const emoji = kesinti.kesintiTuru === 'Planlı Kesinti' ? '🔧' : '⚠️';
   const ilceHashtag = formatIlceHashtag(kesinti.ilce);
 
@@ -133,14 +133,10 @@ export function getTweetData(kesinti: Kesinti): TweetData {
   };
 }
 
-export function formatReplyTweet(kesinti: Kesinti): string {
+function formatReplyTweet(kesinti: Kesinti): string {
   return `📋 Kesinti Açıklaması:
 
 ${kesinti.detay}`;
-}
-
-export function formatTweet(kesinti: Kesinti): string {
-  return formatMainTweet(kesinti);
 }
 
 const MAX_RETRIES = parseInt(process.env.MAX_TWEET_RETRIES || '100', 10);
@@ -246,7 +242,7 @@ async function replyToTweet(text: string, tweetId: string): Promise<boolean> {
   return isPosted === true;
 }
 
-export async function postTweet(kesinti: Kesinti, isDryRun: boolean = false): Promise<boolean> {
+async function postTweet(kesinti: Kesinti, isDryRun: boolean = false): Promise<boolean> {
   let mainTweet = formatMainTweet(kesinti);
 
   if (!twitterConfig) {
