@@ -24,68 +24,71 @@ export async function fetchKesintiler(): Promise<Kesinti[]> {
 
 function parseKesintiler($: cheerio.CheerioAPI): Kesinti[] {
   const kesintiler: Kesinti[] = [];
-  
-  // Her li elementi bir kesinti kartı
+
+  // Every outage card is one li element
   $('li').each((_, li) => {
     const $li = $(li);
-    const text = $li.text();
-    
-    // Bu bir kesinti kartı mı kontrol et
-    if (!text.includes('Arıza Tarihi:') || !text.includes('Tamir Tarihi:')) {
-      return;
-    }
-    
-    // Tüm h4 elementlerini bul
-    const h4Texts: string[] = [];
-    $li.find('h4').each((_, h4) => {
-      const t = $(h4).text().trim();
-      if (t) h4Texts.push(t);
-    });
-    
-    // İlçe adı ve kesinti türünü bul
-    let ilce = '';
-    let kesintiTuru = 'Plansız Kesinti';
-    
-    for (const h4Text of h4Texts) {
-      if (h4Text.includes('Planlı Kesinti')) {
-        kesintiTuru = 'Planlı Kesinti';
-      } else if (h4Text.includes('Plansız Kesinti')) {
-        kesintiTuru = 'Plansız Kesinti';
-      } else if (/^[A-ZİĞÜŞÖÇI\s]+$/.test(h4Text) && h4Text.length > 2) {
-        ilce = h4Text.trim();
-      }
-    }
-    
-    if (!ilce) return;
-    
-    // Tarihleri çıkar
-    const arizaMatch = text.match(/Arıza Tarihi:\s*(\d{1,2}\.\d{2}\.\d{4}\s+\d{2}:\d{2}:\d{2})/);
-    const tamirMatch = text.match(/Tamir Tarihi:\s*(\d{1,2}\.\d{2}\.\d{4}\s+\d{2}:\d{2}:\d{2})/);
-    const detayMatch = text.match(/Detay:\s*([\s\S]*?)(?=Etkilenen Yerler:|$)/);
-    const yerlerMatch = text.match(/Etkilenen Yerler:\s*([\s\S]*?)(?=Arıza Tarihi:|Tamir Tarihi:|Detay:|Planlı Kesinti|Plansız Kesinti|$)/);
-    
-    if (!arizaMatch || !tamirMatch) return;
-    
-    const kesintiData = {
-      ilce,
-      kesintiTuru,
-      arizaTarihi: arizaMatch[1].trim(),
-      tamirTarihi: tamirMatch[1].trim(),
-      detay: detayMatch?.[1]?.trim() || '',
-      etkilenenYerler: yerlerMatch?.[1]?.trim().replace(/\s+/g, ' ') || ''
-    };
-
-    const id = generateKesintiId(kesintiData);
-    kesintiler.push({ id, ...kesintiData });
+    const h4Texts = $li.find('h4').map((_, h4) => $(h4).text().trim()).get();
+    const kesinti = parseCard($li.text(), h4Texts);
+    if (kesinti) kesintiler.push(kesinti);
   });
 
   return kesintiler;
 }
 
+/** Parses the text of one li element; returns null when it is not a complete outage card. */
+function parseCard(text: string, h4Texts: string[]): Kesinti | null {
+  if (!text.includes('Arıza Tarihi:') || !text.includes('Tamir Tarihi:')) return null;
+
+  const { ilce, kesintiTuru } = parseHeadings(h4Texts);
+  if (!ilce) return null;
+
+  const arizaTarihi = extract(text, /Arıza Tarihi:\s*(\d{1,2}\.\d{2}\.\d{4}\s+\d{2}:\d{2}:\d{2})/);
+  const tamirTarihi = extract(text, /Tamir Tarihi:\s*(\d{1,2}\.\d{2}\.\d{4}\s+\d{2}:\d{2}:\d{2})/);
+  if (!arizaTarihi || !tamirTarihi) return null;
+
+  const kesintiData = {
+    ilce,
+    kesintiTuru,
+    arizaTarihi,
+    tamirTarihi,
+    detay: extract(text, /Detay:\s*([\s\S]*?)(?=Etkilenen Yerler:|$)/),
+    etkilenenYerler: extract(
+      text,
+      /Etkilenen Yerler:\s*([\s\S]*?)(?=Arıza Tarihi:|Tamir Tarihi:|Detay:|Planlı Kesinti|Plansız Kesinti|$)/
+    ).replace(/\s+/g, ' ')
+  };
+
+  return { id: generateKesintiId(kesintiData), ...kesintiData };
+}
+
+/** Reads the district and the outage type from the headings of a card. */
+function parseHeadings(h4Texts: string[]): { ilce: string; kesintiTuru: string } {
+  let ilce = '';
+  let kesintiTuru = 'Plansız Kesinti';
+
+  for (const h4Text of h4Texts) {
+    if (h4Text.includes('Planlı Kesinti')) {
+      kesintiTuru = 'Planlı Kesinti';
+    } else if (h4Text.includes('Plansız Kesinti')) {
+      kesintiTuru = 'Plansız Kesinti';
+    } else if (/^[A-ZİĞÜŞÖÇI\s]+$/.test(h4Text) && h4Text.length > 2) {
+      ilce = h4Text;
+    }
+  }
+
+  return { ilce, kesintiTuru };
+}
+
+/** Returns the trimmed first group of the pattern, or an empty string without a match. */
+function extract(text: string, pattern: RegExp): string {
+  return text.match(pattern)?.[1].trim() ?? '';
+}
+
 // Test amaçlı çalıştırma
 if (require.main === module) {
   const debugMode = process.argv.includes('--debug');
-  
+
   if (debugMode) {
     axios.get(ASKI_URL).then(response => {
       const $ = cheerio.load(response.data);
