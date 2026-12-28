@@ -13,6 +13,20 @@ interface TwitterConfig {
 
 let twitterConfig: TwitterConfig | null = null;
 
+/**
+ * Logs a failed API call. The error object itself stays out of the log, because its
+ * request URL holds the credentials and data/run.log is public.
+ */
+function logApiError(message: string, err: any): void {
+  logError(message);
+  if (err.response) {
+    log('API hata yanıtı: ' + JSON.stringify(err.response.data, null, 2));
+    log('HTTP status: ' + err.response.status);
+  } else {
+    logError('Hata:', err.message);
+  }
+}
+
 async function getCt0Token(): Promise<string | null> {
   if (!twitterConfig) return null;
 
@@ -43,7 +57,7 @@ async function getCt0Token(): Promise<string | null> {
       return null;
     }
   } catch (err) {
-    logError('getCt0 API hatası:', err);
+    logApiError('getCt0 API hatası', err);
     return null;
   }
 }
