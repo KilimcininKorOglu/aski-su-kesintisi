@@ -22,19 +22,30 @@ function cleanOldLogs(): void {
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() - LOG_RETENTION_DAYS);
     
-    const recentLines = lines.filter(line => {
-      const match = line.match(/^\[(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})/);
-      if (match) {
-        const logDate = new Date(match[1]);
-        return logDate >= cutoffDate;
-      }
-      return true;
-    });
-    
-    fs.writeFileSync(LOG_FILE, recentLines.join('\n') + '\n');
+    replaceLogFile(filterRecentLines(lines, cutoffDate).join('\n') + '\n');
   } catch (error) {
     console.error('Log temizleme hatası:', error);
   }
+}
+
+/**
+ * Keeps the records dated at or after the cutoff. An undated line, such as a stack
+ * trace, belongs to the dated line above it; one without such a line is dropped.
+ */
+function filterRecentLines(lines: string[], cutoffDate: Date): string[] {
+  let isRecent = false;
+  return lines.filter(line => {
+    const match = line.match(/^\[(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)\]/);
+    if (match) isRecent = new Date(match[1]) >= cutoffDate;
+    return isRecent;
+  });
+}
+
+/** Replaces the log atomically, so an interrupted cleanup cannot truncate it. */
+function replaceLogFile(content: string): void {
+  const tmpFile = LOG_FILE + '.tmp';
+  fs.writeFileSync(tmpFile, content, { encoding: 'utf-8', flush: true });
+  fs.renameSync(tmpFile, LOG_FILE);
 }
 
 function formatMessage(level: string, message: string): string {
