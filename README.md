@@ -36,34 +36,39 @@ cp .env.example .env
 
 Aşağıdaki varsayılanlar, değişken tanımlanmadığında kodun kullandığı değerlerdir.
 
-| Değişken                  | Zorunlu | Varsayılan                                   | Açıklama                                 |
-|---------------------------|---------|----------------------------------------------|------------------------------------------|
-| `RAPIDAPI_KEY`            | Evet    | -                                            | RapidAPI anahtarı                        |
-| `TWITTER_AUTH_TOKEN`      | Evet    | -                                            | Twitter oturum token'ı (cookie)          |
-| `TWITTER_API_KEY`         | Evet    | -                                            | Twitter API key (query parametresi)      |
-| `GEMINI_API_KEY`          | Hayır   | -                                            | Tweet kısaltma için, yoksa devre dışı    |
-| `RAPIDAPI_HOST`           | Hayır   | `twitter-api-v1-1-enterprise.p.rapidapi.com` | RapidAPI host adresi                     |
-| `MAX_TWEET_RETRIES`       | Hayır   | `100`                                        | Maksimum tweet deneme sayısı             |
-| `TWEET_RETRY_DELAY_MS`    | Hayır   | `5000`                                       | Tweet denemeleri arası bekleme (ms)      |
-| `CHECK_INTERVAL_MS`       | Hayır   | `300000`                                     | Periyodik kontrol aralığı (ms)           |
-| `TWEET_MAX_LENGTH`        | Hayır   | `280`                                        | Maksimum tweet uzunluğu                  |
-| `GEMINI_RATE_LIMIT_DELAY` | Hayır   | `4000`                                       | Gemini çağrıları arası bekleme (ms)      |
+| Değişken                  | Zorunlu | Varsayılan                                   | Açıklama                              |
+|---------------------------|---------|----------------------------------------------|---------------------------------------|
+| `RAPIDAPI_KEY`            | Evet    | -                                            | RapidAPI anahtarı                     |
+| `TWITTER_AUTH_TOKEN`      | Evet    | -                                            | Twitter oturum token'ı (cookie)       |
+| `TWITTER_API_KEY`         | Evet    | -                                            | Twitter API key (query parametresi)   |
+| `GEMINI_API_KEY`          | Hayır   | -                                            | Tweet kısaltma için, yoksa devre dışı |
+| `RAPIDAPI_HOST`           | Hayır   | `twitter-api-v1-1-enterprise.p.rapidapi.com` | RapidAPI host adresi                  |
+| `MAX_TWEET_RETRIES`       | Hayır   | `100`                                        | Maksimum tweet deneme sayısı          |
+| `TWEET_RETRY_DELAY_MS`    | Hayır   | `5000`                                       | Tweet denemeleri arası bekleme (ms)   |
+| `CHECK_INTERVAL_MS`       | Hayır   | `300000`                                     | Periyodik kontrol aralığı (ms)        |
+| `TWEET_MAX_LENGTH`        | Hayır   | `280`                                        | Maksimum tweet uzunluğu               |
+| `GEMINI_RATE_LIMIT_DELAY` | Hayır   | `4000`                                       | Gemini çağrıları arası bekleme (ms)   |
 
 ## Kullanım
 
-| Komut                       | Açıklama                                                      |
-|-----------------------------|---------------------------------------------------------------|
-| `npm run build`             | TypeScript kodunu `dist/` dizinine derler                     |
-| `npm run dev -- --once`     | Tek seferlik çalıştırır (tarar ve tweet atar)                 |
-| `npm run dry`               | Tweet atmadan test eder, çıktıyı konsola yazar                |
-| `npm start`                 | Derlenmiş kodu periyodik modda çalıştırır                     |
-| `npm run dev`               | Derlemeden periyodik modda çalıştırır (sonsuz döngü, Ctrl+C)  |
-| `npm run scrape`            | Yalnızca scraper'ı çalıştırır ve kesintileri listeler         |
-| `npm run scrape -- --debug` | ASKİ sayfasındaki kesinti sayısını gösterir                   |
+| Komut                       | Açıklama                                                     |
+|-----------------------------|--------------------------------------------------------------|
+| `npm run build`             | TypeScript kodunu `dist/` dizinine derler                    |
+| `npm run dev -- --once`     | Tek seferlik çalıştırır (tarar ve tweet atar)                |
+| `npm run dry`               | Tweet atmadan test eder, çıktıyı konsola yazar               |
+| `npm start`                 | Derlenmiş kodu periyodik modda çalıştırır                    |
+| `npm run dev`               | Derlemeden periyodik modda çalıştırır (sonsuz döngü, Ctrl+C) |
+| `npm run scrape`            | Yalnızca scraper'ı çalıştırır ve kesintileri listeler        |
+| `npm run scrape -- --debug` | ASKİ sayfasındaki kesinti sayısını gösterir                  |
+| `npm run dev -- --dry`      | Periyodik modu tweet atmadan çalıştırır                      |
+| `npm run lint`              | Kodu ESLint ile denetler, karmaşıklık sınırı 10'dur          |
+| `npm test`                  | Testleri gerçek servislere bağlanmadan çalıştırır            |
 
 `npm start` komutundan önce `npm run build` çalıştırılmalıdır.
 
-Test framework kullanılmaz. Doğrulama `npm run build` ve `npm run dry` ile yapılır.
+Tek seferlik mod, ASKİ sayfası çekilemezse, Twitter bağlantısı kurulamazsa veya bir tweet atılamazsa 1 koduyla çıkar.
+
+Testler Node.js'in yerleşik test aracını kullanır. Tek bir test dosyası şöyle çalıştırılır: `node --require ts-node/register --test test/logger.test.ts`
 
 ## Docker
 
@@ -77,26 +82,28 @@ Multi-stage build ile `node:20-alpine` üzerine kurulur. `./data` dizini konteyn
 
 ## GitHub Actions
 
-Depo GitHub'a gönderildiğinde iş akışı otomatik olarak devreye girer. Her 9 dakikada bir (`*/9 * * * *`) tek seferlik mod ile çalışır. Yeni kesinti bulunduğunda `data/kesintiler.json` ve `data/run.log` dosyalarını commit eder. Commit mesajındaki `[skip ci]` etiketi sonsuz tetiklenme döngüsünü engeller.
+Depo GitHub'a gönderildiğinde iş akışı otomatik olarak devreye girer. Her 9 dakikada bir (`*/9 * * * *`) tek seferlik mod ile çalışır. Her çalışmada, çalışma başarısız olsa bile, `data/kesintiler.json` ve `data/run.log` dosyalarındaki değişiklikleri commit eder. Commit mesajındaki `[skip ci]` etiketi sonsuz tetiklenme döngüsünü engeller. Aynı anda yalnızca bir kontrol çalışır, sonraki kontrol sırada bekler.
+
+Kod değişikliklerinde `ci.yml` iş akışı lint, derleme ve testleri çalıştırır.
 
 ### Zorunlu Secret'lar
 
 Repository > Settings > Secrets and variables > Actions > New repository secret
 
-| Secret               | Açıklama                |
-|----------------------|-------------------------|
-| `RAPIDAPI_KEY`       | RapidAPI anahtarı       |
-| `TWITTER_AUTH_TOKEN` | Twitter oturum token'ı  |
-| `TWITTER_API_KEY`    | Twitter API key         |
+| Secret               | Açıklama               |
+|----------------------|------------------------|
+| `RAPIDAPI_KEY`       | RapidAPI anahtarı      |
+| `TWITTER_AUTH_TOKEN` | Twitter oturum token'ı |
+| `TWITTER_API_KEY`    | Twitter API key        |
 
 ### Opsiyonel Secret'lar
 
-| Secret                 | Varsayılan | Açıklama                            |
-|------------------------|------------|-------------------------------------|
-| `GEMINI_API_KEY`       | -          | Tweet kısaltmayı etkinleştirir      |
-| `TWEET_MAX_LENGTH`     | `280`      | Maksimum tweet uzunluğu             |
-| `MAX_TWEET_RETRIES`    | `100`      | Maksimum tweet deneme sayısı        |
-| `TWEET_RETRY_DELAY_MS` | `5000`     | Denemeler arası bekleme (ms)        |
+| Secret                 | Varsayılan | Açıklama                       |
+|------------------------|------------|--------------------------------|
+| `GEMINI_API_KEY`       | -          | Tweet kısaltmayı etkinleştirir |
+| `TWEET_MAX_LENGTH`     | `280`      | Maksimum tweet uzunluğu        |
+| `MAX_TWEET_RETRIES`    | `100`      | Maksimum tweet deneme sayısı   |
+| `TWEET_RETRY_DELAY_MS` | `5000`     | Denemeler arası bekleme (ms)   |
 
 ### Manuel Tetikleme
 
@@ -163,7 +170,7 @@ Kimliğin ilk 16 karakteri kullanılır. Tamir tarihi ve detay alanları kimliğ
 
 ### Loglama
 
-Loglar hem konsola hem `data/run.log` dosyasına yazılır. Her kayıt zaman damgası ve seviye bilgisi taşır. Uygulama her başlatıldığında 7 günden eski kayıtlar silinir.
+Loglar hem konsola hem `data/run.log` dosyasına yazılır. Her kayıt zaman damgası ve seviye bilgisi taşır. Uygulama her başlatıldığında 7 günden eski kayıtlar, hata ayrıntılarıyla birlikte silinir.
 
 ### Veri Bütünlüğü
 
