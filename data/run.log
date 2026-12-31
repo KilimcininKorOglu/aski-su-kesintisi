@@ -1,48 +1,3 @@
-[2026-12-24T20:35:02.188Z] [INFO] Logger başlatıldı
-[2026-12-24T20:35:02.189Z] [INFO] Tek seferlik mod...
-[2026-12-24T20:35:02.189Z] [INFO] Gemini API başarıyla yapılandırıldı.
-[2026-12-24T20:35:02.776Z] [ERROR] getCt0 API hatası:
-  AxiosError: Request failed with status code 403
-    at settle (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/core/settle.js:19:12)
-    at Unzip.handleStreamEnd (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/adapters/http.js:793:11)
-    at Unzip.emit (node:events:524:28)
-    at Unzip.emit (node:domain:489:12)
-    at endReadableNT (node:internal/streams/readable:1698:12)
-    at processTicksAndRejections (node:internal/process/task_queues:82:21)
-    at Axios.request (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/core/Axios.js:45:41)
-    at processTicksAndRejections (node:internal/process/task_queues:95:5)
-    at async getCt0Token (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/twitter.ts:26:22)
-    at async initTwitterClient (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/twitter.ts:71:15)
-    at async /home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/index.ts:87:22
-[2026-12-24T20:35:02.776Z] [ERROR] ct0 token alınamadı. Tweet atılmayacak.
-[2026-12-24T20:35:02.776Z] [INFO] Kesintiler kontrol ediliyor...
-[2026-12-24T20:35:32.783Z] [ERROR] ASKİ sayfası çekilemedi:
-  AxiosError: timeout of 30000ms exceeded
-    at RedirectableRequest.handleRequestTimeout (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/adapters/http.js:854:15)
-    at RedirectableRequest.emit (node:events:524:28)
-    at RedirectableRequest.emit (node:domain:489:12)
-    at Timeout._onTimeout (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/follow-redirects/index.js:221:12)
-    at listOnTimeout (node:internal/timers:581:17)
-    at processTimers (node:internal/timers:519:7)
-    at Axios.request (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/core/Axios.js:45:41)
-    at processTicksAndRejections (node:internal/process/task_queues:95:5)
-    at async fetchKesintiler (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/scraper.ts:10:22)
-    at async checkAndTweet (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/index.ts:24:31)
-    at async /home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/index.ts:88:7
-[2026-12-24T20:35:32.784Z] [ERROR] Hata oluştu:
-  AxiosError: timeout of 30000ms exceeded
-    at RedirectableRequest.handleRequestTimeout (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/adapters/http.js:854:15)
-    at RedirectableRequest.emit (node:events:524:28)
-    at RedirectableRequest.emit (node:domain:489:12)
-    at Timeout._onTimeout (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/follow-redirects/index.js:221:12)
-    at listOnTimeout (node:internal/timers:581:17)
-    at processTimers (node:internal/timers:519:7)
-    at Axios.request (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/lib/core/Axios.js:45:41)
-    at processTicksAndRejections (node:internal/process/task_queues:95:5)
-    at async fetchKesintiler (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/scraper.ts:10:22)
-    at async checkAndTweet (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/index.ts:24:31)
-    at async /home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/index.ts:88:7
-[2026-12-24T20:35:32.784Z] [SUCCESS] Tamamlandı.
 [2026-12-25T00:37:46.761Z] [INFO] Logger başlatıldı
 [2026-12-25T00:37:46.762Z] [INFO] Tek seferlik mod...
 [2026-12-25T00:37:46.763Z] [INFO] Gemini API başarıyla yapılandırıldı.
@@ -1237,3 +1192,42 @@
     at async checkAndTweet (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/index.ts:29:31)
     at async /home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/index.ts:96:25
 [2026-12-31T18:08:40.123Z] [ERROR] Çalışma başarısız oldu, ayrıntılar yukarıdaki kayıtlarda.
+[2026-12-31T23:27:31.588Z] [INFO] Logger başlatıldı
+[2026-12-31T23:27:31.589Z] [INFO] Tek seferlik mod...
+[2026-12-31T23:27:31.589Z] [INFO] Gemini API başarıyla yapılandırıldı.
+[2026-12-31T23:27:31.943Z] [ERROR] getCt0 API hatası
+[2026-12-31T23:27:31.943Z] [INFO] API hata yanıtı: {
+  "message": "You are not subscribed to this API."
+}
+[2026-12-31T23:27:31.943Z] [INFO] HTTP status: 403
+[2026-12-31T23:27:31.943Z] [ERROR] ct0 token alınamadı. Tweet atılmayacak.
+[2026-12-31T23:27:31.943Z] [INFO] Kesintiler kontrol ediliyor...
+[2026-12-31T23:28:01.950Z] [ERROR] ASKİ sayfası çekilemedi:
+  AxiosError: timeout of 30000ms exceeded
+    at createTimeoutError (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/dist/node/axios.cjs:5109:14)
+    at RedirectableRequest.handleTimeout (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/dist/node/axios.cjs:5754:15)
+    at RedirectableRequest.emit (node:events:514:28)
+    at RedirectableRequest.emit (node:domain:489:12)
+    at Timeout._onTimeout (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/follow-redirects/index.js:233:12)
+    at listOnTimeout (node:internal/timers:685:17)
+    at processTimers (node:internal/timers:618:7)
+    at Axios.request (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/dist/node/axios.cjs:7835:43)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async fetchKesintiler (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/scraper.ts:11:22)
+    at async checkAndTweet (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/index.ts:29:31)
+    at async /home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/index.ts:96:25
+[2026-12-31T23:28:01.950Z] [ERROR] Hata oluştu:
+  AxiosError: timeout of 30000ms exceeded
+    at createTimeoutError (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/dist/node/axios.cjs:5109:14)
+    at RedirectableRequest.handleTimeout (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/dist/node/axios.cjs:5754:15)
+    at RedirectableRequest.emit (node:events:514:28)
+    at RedirectableRequest.emit (node:domain:489:12)
+    at Timeout._onTimeout (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/follow-redirects/index.js:233:12)
+    at listOnTimeout (node:internal/timers:685:17)
+    at processTimers (node:internal/timers:618:7)
+    at Axios.request (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/node_modules/axios/dist/node/axios.cjs:7835:43)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async fetchKesintiler (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/scraper.ts:11:22)
+    at async checkAndTweet (/home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/index.ts:29:31)
+    at async /home/runner/work/aski-su-kesintisi/aski-su-kesintisi/src/index.ts:96:25
+[2026-12-31T23:28:01.950Z] [ERROR] Çalışma başarısız oldu, ayrıntılar yukarıdaki kayıtlarda.
