@@ -1,0 +1,4 @@
+# The label of the self-hosted OpenRunner server; actionlint rejects unknown labels
+self-hosted-runner:
+  labels:
+    - openrunner
