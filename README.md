@@ -84,6 +84,8 @@ Multi-stage build ile `node:24-alpine` üzerine kurulur. `./data` dizini konteyn
 
 Depo GitHub'a gönderildiğinde iş akışı otomatik olarak devreye girer. Her 9 dakikada bir (`*/9 * * * *`) tek seferlik mod ile çalışır. Her çalışmada, çalışma başarısız olsa bile, `data/kesintiler.json` ve `data/run.log` dosyalarındaki değişiklikleri commit eder. Commit mesajındaki `[skip ci]` etiketi sonsuz tetiklenme döngüsünü engeller. Aynı anda yalnızca bir kontrol çalışır, sonraki kontrol sırada bekler.
 
+ASKİ yurt dışından gelen bağlantıları kabul etmez. Bu nedenle kontrol, GitHub'ın kendi sunucularında değil, Türkiye'den bağlanan ve `openrunner` etiketi taşıyan bir self-hosted runner üzerinde çalışır. Kendi kopyanızda böyle bir runner yoksa kontrol kuyrukta bekler.
+
 Kod değişikliklerinde `ci.yml` iş akışı lint, derleme ve testleri çalıştırır.
 
 ### Zorunlu Secret'lar
