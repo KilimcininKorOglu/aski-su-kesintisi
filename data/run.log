@@ -1195,31 +1195,68 @@
 [2027-01-01T07:13:04.145Z] [INFO] 3 yeni kesinti bulundu!
 [2027-01-01T07:13:04.146Z] [INFO] [TWITTER DEVRE DIŞI] Ana tweet:
 [2027-01-01T07:13:04.147Z] [INFO] ⚠️ ÇUBUK - Plansız Kesinti
-
 📅 31.12.2026 11:25:00 - 1.01.2027 23:50:00
 📍 Esenboğa Merkez Mahallesi Talatpaşa Bulvarı ve bağlı sokaklar, Yenice Mahallesi Talatpaşa Bulvarı'na bağlı Sokaklar
-
 #AnkaraSuKesintisi #ASKİ #Cubuk
 [2027-01-01T07:13:04.147Z] [INFO] (223 karakter)
 [2027-01-01T07:13:04.148Z] [INFO] ---
 [2027-01-01T07:13:04.148Z] [INFO] [TWITTER DEVRE DIŞI] Ana tweet:
 [2027-01-01T07:13:04.149Z] [INFO] ⚠️ POLATLI - Plansız Kesinti
-
 📅 1.01.2027 09:10:00 - 1.01.2027 15:30:00
 📍 İstiklal Mahallesi bir kısmı.
-
 #AnkaraSuKesintisi #ASKİ #Polatli
 [2027-01-01T07:13:04.149Z] [INFO] (140 karakter)
 [2027-01-01T07:13:04.150Z] [INFO] ---
 [2027-01-01T07:13:04.150Z] [INFO] [TWITTER DEVRE DIŞI] Ana tweet:
 [2027-01-01T07:13:04.150Z] [INFO] ⚠️ ÇUBUK - Plansız Kesinti
-
 📅 1.01.2027 10:00:00 - 1.01.2027 13:00:00
 📍 Esenboğa Merkez Mahallesi Şehit Hayati Bilgin Caddesi Ve Bağlı sokaklar
-
 #AnkaraSuKesintisi #ASKİ #Cubuk
 [2027-01-01T07:13:04.150Z] [INFO] (178 karakter)
 [2027-01-01T07:13:04.151Z] [INFO] ---
 [2027-01-01T07:13:04.151Z] [INFO] 0 tweet atıldı.
 [2027-01-01T07:13:04.152Z] [WARN] Hiç tweet atılamadı, kesintiler kaydedilmedi.
 [2027-01-01T07:13:04.152Z] [ERROR] Çalışma başarısız oldu, ayrıntılar yukarıdaki kayıtlarda.
+[2027-01-01T11:58:46.472Z] [INFO] Logger başlatıldı
+[2027-01-01T11:58:46.476Z] [INFO] Tek seferlik mod...
+[2027-01-01T11:58:46.477Z] [INFO] Gemini API başarıyla yapılandırıldı.
+[2027-01-01T11:58:47.203Z] [ERROR] getCt0 API hatası
+[2027-01-01T11:58:47.204Z] [INFO] API hata yanıtı: {
+  "message": "You are not subscribed to this API."
+}
+[2027-01-01T11:58:47.204Z] [INFO] HTTP status: 403
+[2027-01-01T11:58:47.204Z] [ERROR] ct0 token alınamadı. Tweet atılmayacak.
+[2027-01-01T11:58:47.205Z] [INFO] Kesintiler kontrol ediliyor...
+[2027-01-01T11:58:47.467Z] [INFO] 3 kesinti bulundu.
+[2027-01-01T11:58:47.491Z] [INFO] 1477 kayıtlı kesinti var.
+[2027-01-01T11:58:47.494Z] [INFO] 3 yeni kesinti bulundu!
+[2027-01-01T11:58:47.496Z] [INFO] [TWITTER DEVRE DIŞI] Ana tweet:
+[2027-01-01T11:58:47.497Z] [INFO] ⚠️ ÇUBUK - Plansız Kesinti
+
+📅 31.12.2026 11:25:00 - 1.01.2027 23:50:00
+📍 Esenboğa Merkez Mahallesi Talatpaşa Bulvarı ve bağlı sokaklar, Yenice Mahallesi Talatpaşa Bulvarı'na bağlı Sokaklar
+
+#AnkaraSuKesintisi #ASKİ #Cubuk
+[2027-01-01T11:58:47.498Z] [INFO] (223 karakter)
+[2027-01-01T11:58:47.498Z] [INFO] ---
+[2027-01-01T11:58:47.499Z] [INFO] [TWITTER DEVRE DIŞI] Ana tweet:
+[2027-01-01T11:58:47.500Z] [INFO] ⚠️ POLATLI - Plansız Kesinti
+
+📅 1.01.2027 09:10:00 - 1.01.2027 15:30:00
+📍 İstiklal Mahallesi bir kısmı.
+
+#AnkaraSuKesintisi #ASKİ #Polatli
+[2027-01-01T11:58:47.500Z] [INFO] (140 karakter)
+[2027-01-01T11:58:47.500Z] [INFO] ---
+[2027-01-01T11:58:47.501Z] [INFO] [TWITTER DEVRE DIŞI] Ana tweet:
+[2027-01-01T11:58:47.501Z] [INFO] ⚠️ YENİMAHALLE - Plansız Kesinti
+
+📅 1.01.2027 11:10:00 - 1.01.2027 20:00:00
+📍 Mehmet Akif Ersoy Mahallesi 1147 ,1146,1148 ve 1149 sokakları ve civarı
+
+#AnkaraSuKesintisi #ASKİ #Yenimahalle
+[2027-01-01T11:58:47.501Z] [INFO] (190 karakter)
+[2027-01-01T11:58:47.502Z] [INFO] ---
+[2027-01-01T11:58:47.502Z] [INFO] 0 tweet atıldı.
+[2027-01-01T11:58:47.502Z] [WARN] Hiç tweet atılamadı, kesintiler kaydedilmedi.
+[2027-01-01T11:58:47.503Z] [ERROR] Çalışma başarısız oldu, ayrıntılar yukarıdaki kayıtlarda.
