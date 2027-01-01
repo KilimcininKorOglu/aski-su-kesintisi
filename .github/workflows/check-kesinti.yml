@@ -17,7 +17,8 @@ concurrency:
 
 jobs:
   check-and-tweet:
-    runs-on: ubuntu-latest
+    # ASKİ refuses connections from abroad, so a GitHub-hosted runner cannot fetch the page
+    runs-on: [self-hosted, openrunner]
 
     steps:
       - name: Checkout repository
